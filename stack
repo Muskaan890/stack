@@ -1,0 +1,97 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <ctype.h>
+
+#define MAX 100
+
+// Stack structure
+struct Stack {
+    int top;
+    int items[MAX];
+};
+
+// Function to initialize the stack
+void initStack(struct Stack* stack) {
+    stack->top = -1;
+}
+
+// Function to check if the stack is empty
+int isEmpty(struct Stack* stack) {
+    return stack->top == -1;
+}
+
+// Function to push an element to the stack
+void push(struct Stack* stack, int value) {
+    if (stack->top < (MAX - 1)) {
+        stack->items[++stack->top] = value;
+    } else {
+        printf("Stack Overflow\n");
+    }
+}
+
+// Function to pop an element from the stack
+int pop(struct Stack* stack) {
+    if (!isEmpty(stack)) {
+        return stack->items[stack->top--];
+    } else {
+        printf("Stack Underflow\n");
+        return -1; // Return -1 if stack is empty
+    }
+}
+
+// Function to evaluate a postfix expression
+int evaluatePostfix(char* postfix) {
+    struct Stack stack;
+    initStack(&stack);
+    int i = 0;
+    char ch;
+
+    while ((ch = postfix[i++]) != '\0') {
+        if (isdigit(ch)) {
+            // If the character is a digit (operand), push it onto the stack
+            push(&stack, ch - '0'); // Convert char to integer
+        } else {
+            // If the character is an operator, pop two operands and perform the operation
+            int operand2 = pop(&stack);
+            int operand1 = pop(&stack);
+
+            // Perform the operation based on the operator
+            switch (ch) {
+                case '+':
+                    push(&stack, operand1 + operand2);
+                    break;
+                case '-':
+                    push(&stack, operand1 - operand2);
+                    break;
+                case '*':
+                    push(&stack, operand1 * operand2);
+                    break;
+                case '/':
+                    push(&stack, operand1 / operand2);
+                    break;
+                default:
+                    printf("Invalid operator: %c\n", ch);
+                    return -1;
+            }
+        }
+    }
+
+    // The final result will be at the top of the stack
+    return pop(&stack);
+}
+
+int main() {
+    char postfix[MAX];
+
+    // Read the postfix expression
+    printf("Enter a postfix expression: ");
+    fgets(postfix, MAX, stdin);
+
+    // Evaluate the postfix expression
+    int result = evaluatePostfix(postfix);
+
+    // Output the result
+    printf("Result of the postfix evaluation: %d\n", result);
+
+    return 0;
+}
